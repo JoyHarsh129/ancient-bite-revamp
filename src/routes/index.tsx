@@ -81,7 +81,7 @@ const filters: { value: Category; label: string }[] = [
   { value: "dessert", label: "Sweet Extinction" }, { value: "elixir", label: "Primeval Elixirs" },
 ];
 
-const habitats = [
+const habitats: Array<[string, string, string]> = [
   ["Rajasaurus Sandstone Cavern", "Dine within inches of our life-sized Rajasaurus enclosure behind floor-to-ceiling acoustic glass.", "INTENSITY: HIGH · 40 SEATS"],
   ["Chambal Pterosaur Canopy", "Suspended above the valley floor amid lush mist and the silhouettes of gliding Pteranodons.", "ATMOSPHERIC · 28 SEATS"],
   ["The Gwalior Fossil Vault", "An intimate enclave encased in raw amber monoliths with private chef and sommelier service.", "VIP PRIVATE · 12 SEATS"],
