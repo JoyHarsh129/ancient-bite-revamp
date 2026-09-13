@@ -166,7 +166,11 @@
 .ancient-site { background-image: linear-gradient(to bottom, var(--background), color-mix(in oklab, var(--background) 92%, var(--secondary))); }
 .font-display { font-family: var(--font-display); }
 .font-reservation { font-family: var(--font-reservation); }
-.site-header { box-shadow: 0 8px 36px color-mix(in oklab, var(--background) 86%, transparent); }
+.site-header { background: oklch(0.77 0.045 135 / 96%); box-shadow: 0 8px 36px color-mix(in oklab, var(--background) 86%, transparent); }
+.site-header .text-foreground { color: oklch(0.23 0.055 142); }
+.site-header .text-muted-foreground { color: oklch(0.32 0.038 142); }
+.hero-reserve { display: inline-flex; min-height: 2.25rem; align-items: center; background: oklch(0.43 0.115 142); padding-inline: 1.1rem; color: oklch(0.96 0.015 100); font-size: .68rem; font-weight: 800; text-transform: uppercase; transition: background .2s ease; }
+.hero-reserve:hover { background: oklch(0.36 0.1 142); }
 .nav-link { position: relative; padding-block: .5rem; transition: color .2s ease; }
 .nav-link::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--primary); transform: scaleX(0); transition: transform .2s ease; }
 .nav-link:hover { color: var(--foreground); }
@@ -177,10 +181,12 @@
 .primary-cta { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 14px 34px color-mix(in oklab, var(--primary) 24%, transparent); }
 .secondary-cta { border: 1px solid color-mix(in oklab, var(--primary) 48%, transparent); background: color-mix(in oklab, var(--background) 74%, transparent); color: var(--foreground); }
 .primary-cta:hover, .secondary-cta:hover { transform: translateY(-2px); }
-.hero-dinosaur { object-fit: cover; object-position: 63% 48%; }
-.hero-shade { background: linear-gradient(90deg, var(--background) 0%, color-mix(in oklab, var(--background) 84%, transparent) 36%, color-mix(in oklab, var(--background) 16%, transparent) 72%), linear-gradient(0deg, var(--background) 0%, transparent 32%, color-mix(in oklab, var(--background) 20%, transparent) 100%); }
+.hero-dinosaur { object-fit: contain; object-position: right center; background: var(--background); }
+.hero-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--background) 92%, transparent) 0%, color-mix(in oklab, var(--background) 76%, transparent) 34%, color-mix(in oklab, var(--background) 8%, transparent) 74%), linear-gradient(0deg, var(--background) 0%, transparent 28%, color-mix(in oklab, var(--background) 12%, transparent) 100%); }
 .hero-mist { background: linear-gradient(to top, color-mix(in oklab, var(--background) 92%, transparent), transparent); }
 .hero-title { text-shadow: 0 12px 36px color-mix(in oklab, var(--background) 90%, transparent); }
+.hero-title-outline { color: transparent; -webkit-text-stroke: 1.5px var(--foreground); text-shadow: none; }
+.hero-awakening { letter-spacing: .12em; }
 .eyebrow, .reservation-kicker { color: var(--primary); font-size: .66rem; font-weight: 800; text-transform: uppercase; }
 .fossil-section { background: radial-gradient(circle at 20% 40%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 38%), var(--secondary); }
 .story-row { background: color-mix(in oklab, var(--card) 68%, transparent); }
@@ -216,13 +222,13 @@
 @keyframes tremor { 0%,100% { transform: translate(0); } 20% { transform: translate(-3px,2px); } 40% { transform: translate(3px,-2px); } 60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); } }
 
 @media (max-width: 1023px) {
-  .hero-dinosaur { object-fit: cover; object-position: 64% 50%; }
+  .hero-dinosaur { object-fit: contain; object-position: center top; }
   .hero-shade { background: linear-gradient(0deg, var(--background) 0%, color-mix(in oklab, var(--background) 58%, transparent) 58%, color-mix(in oklab, var(--background) 10%, transparent) 100%); }
 }
 
 @media (max-width: 640px) {
   .hero-section { min-height: 880px; align-items: end; }
-  .hero-dinosaur { height: 56%; object-fit: contain; object-position: center top; top: 4rem; background: var(--background); }
+  .hero-dinosaur { height: 55%; object-fit: contain; object-position: center top; top: 4.5rem; background: var(--background); }
   .hero-shade { background: linear-gradient(0deg, var(--background) 0%, var(--background) 43%, color-mix(in oklab, var(--background) 20%, transparent) 72%, transparent 100%); }
   .hero-section > div.relative { padding-bottom: 5rem; }
   .reservation-window { padding-inline: 1rem; }

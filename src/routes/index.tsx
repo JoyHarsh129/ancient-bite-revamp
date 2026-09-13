@@ -11,13 +11,11 @@ import {
   Music2,
   Plus,
   Sparkles,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import heroAsset from "@/assets/rajasaurus-hero.jpg.asset.json";
+import heroImage from "@/assets/rajasaurus-restaurant-hero.jpg";
 import course1 from "@/assets/course-1.jpg.asset.json";
 import course2 from "@/assets/course-2.jpg.asset.json";
 import course3 from "@/assets/course-3.jpg.asset.json";
@@ -93,7 +91,6 @@ function Paw({ className = "" }: { className?: string }) {
 
 function AncientBite() {
   const [navOpen, setNavOpen] = useState(false);
-  const [audioOn, setAudioOn] = useState(false);
   const [cursorOn, setCursorOn] = useState(true);
   const [category, setCategory] = useState<Category>("all");
   const [selectedDish, setSelectedDish] = useState<(typeof dishes)[number] | null>(null);
@@ -102,7 +99,6 @@ function AncientBite() {
   const [newsletter, setNewsletter] = useState(false);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const cursorRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<AudioContext | null>(null);
 
   const visibleDishes = useMemo(() => category === "all" ? dishes : dishes.filter((dish) => dish.category === category), [category]);
 
@@ -134,26 +130,6 @@ function AncientBite() {
     window.setTimeout(() => document.getElementById("ancient-app")?.classList.remove("is-trembling"), 520);
   };
 
-  const toggleAudio = () => {
-    if (audioOn) {
-      audioRef.current?.close();
-      audioRef.current = null;
-      setAudioOn(false);
-      return;
-    }
-    const AudioContextClass = window.AudioContext;
-    const context = new AudioContextClass();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.value = 42;
-    gain.gain.value = 0.018;
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    audioRef.current = context;
-    setAudioOn(true);
-  };
-
   const submitReservation = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -167,36 +143,34 @@ function AncientBite() {
     <div id="ancient-app" className="ancient-site min-h-screen overflow-x-hidden bg-background text-foreground">
       {cursorOn && <div ref={cursorRef} className="dino-cursor hidden md:block"><Paw className="h-8 w-8" /></div>}
 
-      <header className="site-header fixed inset-x-0 top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto grid h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <header className="site-header fixed inset-x-0 top-0 z-40 border-b border-border bg-background/92 backdrop-blur-xl">
+        <div className="mx-auto grid h-[4.5rem] max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <a href="#hero" className="flex min-w-0 items-center gap-3" aria-label="The Ancient Bite home">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary/50 bg-primary/10 text-primary"><Paw className="h-5 w-5" /></span>
-            <span className="min-w-0"><strong className="block truncate font-display text-base font-black text-foreground sm:text-xl">THE ANCIENT BITE</strong><small className="block truncate text-[0.58rem] font-semibold uppercase text-primary sm:text-[0.65rem]">Prehistoric Dining · Gwalior</small></span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center text-primary"><Paw className="h-5 w-5" /></span>
+            <strong className="block truncate font-display text-xs font-black uppercase text-foreground sm:text-sm">The Ancient Bite</strong>
           </a>
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
-            {["story", "menu", "experience", "reserve"].map((item) => <a key={item} href={`#${item}`} className="nav-link text-xs font-semibold uppercase text-muted-foreground">{item === "experience" ? "Habitats" : item}</a>)}
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
+            <a href="#menu" className="nav-link text-[0.68rem] font-semibold uppercase text-muted-foreground">Menu</a>
+            <a href="#story" className="nav-link text-[0.68rem] font-semibold uppercase text-muted-foreground">The World</a>
+            <a href="#experience" className="nav-link text-[0.68rem] font-semibold uppercase text-muted-foreground">Visit</a>
+            <a href="#reserve" className="hero-reserve">Reserve</a>
           </nav>
-          <div className="hidden items-center justify-end gap-2 sm:flex lg:ml-5">
-            <button type="button" onClick={toggleAudio} className="icon-control" aria-label={audioOn ? "Mute ambience" : "Play ambience"} title={audioOn ? "Mute ambience" : "Play ambience"}>{audioOn ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
-            <button type="button" onClick={() => setCursorOn((value) => !value)} className="icon-control hidden md:grid" aria-label="Toggle footprint cursor" title="Toggle footprint cursor"><Paw className="h-4 w-4" /></button>
-            <a href="#reserve" className="primary-cta hidden lg:inline-flex">Reserve Table</a>
-          </div>
           <button type="button" onClick={() => setNavOpen((value) => !value)} className="icon-control sm:hidden" aria-label="Toggle navigation">{navOpen ? <X /> : <Menu />}</button>
         </div>
-        {navOpen && <nav className="border-t border-border bg-background px-5 py-5 sm:hidden">{["story", "menu", "experience", "reserve"].map((item) => <a key={item} href={`#${item}`} onClick={() => setNavOpen(false)} className="block border-b border-border/60 py-3 font-display text-sm uppercase text-foreground">{item === "experience" ? "Habitats" : item}</a>)}</nav>}
+        {navOpen && <nav className="border-t border-border bg-background px-5 py-5 sm:hidden">{[["menu", "Menu"], ["story", "The World"], ["experience", "Visit"], ["reserve", "Reserve"]].map(([item, label]) => <a key={item} href={`#${item}`} onClick={() => setNavOpen(false)} className="block border-b border-border/60 py-3 font-display text-sm uppercase text-foreground">{label}</a>)}</nav>}
       </header>
 
       <main>
-        <section id="hero" className="hero-section relative flex min-h-[min(940px,100svh)] items-center overflow-hidden pt-20">
-          <img src={heroAsset.url} width={1600} height={1200} fetchPriority="high" alt="Fully framed Rajasaurus in a moonlit prehistoric jungle" className="hero-dinosaur absolute inset-0 h-full w-full" />
+        <section id="hero" className="hero-section relative flex min-h-[min(940px,100svh)] items-center overflow-hidden pt-[4.5rem]">
+          <img src={heroImage} width={1600} height={1200} fetchPriority="high" alt="Fully framed Rajasaurus above a fire-lit prehistoric jungle restaurant" className="hero-dinosaur absolute inset-0 h-full w-full" />
           <div className="hero-shade absolute inset-0" />
           <div className="hero-mist absolute inset-x-0 bottom-0 h-2/5" />
           <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="max-w-3xl text-center lg:text-left">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/50 px-4 py-2 text-[0.64rem] font-bold uppercase text-primary backdrop-blur-md"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> Opening Autumn 2026 · Gwalior</div>
-              <h1 className="hero-title font-display text-5xl font-black uppercase leading-[0.9] text-foreground sm:text-7xl md:text-8xl lg:text-9xl">The Ancient<br /><span className="text-primary">Bite</span></h1>
-              <p className="mt-6 font-display text-sm font-semibold uppercase text-foreground sm:text-xl">Prehistoric Fine Dining in Gwalior.</p>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base lg:mx-0">India's premier paleo-gastronomic destination, where geothermal cuts, Chambal clay ovens, and cinematic Cretaceous theatre awaken after dark.</p>
+              <div className="hero-awakening mb-5 inline-flex items-center gap-2 text-[0.62rem] font-bold uppercase text-primary"><Flame size={13} /> Awakening in Gwalior · 12 Dec 2026</div>
+              <h1 className="hero-title font-display text-5xl font-black uppercase leading-[0.9] text-foreground sm:text-7xl md:text-8xl lg:text-9xl">The Ancient<br /><span className="hero-title-outline">Bite</span></h1>
+              <p className="mt-7 font-display text-sm font-semibold uppercase text-foreground sm:text-lg">Dinner in the cradle of time.</p>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base lg:mx-0">A fire-lit passage into a world where primal instinct meets modern ritual.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start"><a href="#reserve" className="primary-cta justify-center">Reserve Your Table <ArrowRight size={16} /></a><a href="#menu" className="secondary-cta justify-center">Explore the Menu</a></div>
             </div>
           </div>
