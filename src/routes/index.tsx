@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import heroAsset from "@/assets/rajasaurus-hero.jpg.asset.json";
+import heroImage from "@/assets/rajasaurus-restaurant-hero.jpg";
 import course1 from "@/assets/course-1.jpg.asset.json";
 import course2 from "@/assets/course-2.jpg.asset.json";
 import course3 from "@/assets/course-3.jpg.asset.json";
@@ -162,7 +162,7 @@ function AncientBite() {
 
       <main>
         <section id="hero" className="hero-section relative flex min-h-[min(940px,100svh)] items-center overflow-hidden pt-[4.5rem]">
-          <img src={heroAsset.url} width={1600} height={1200} fetchPriority="high" alt="Fully framed Rajasaurus in a moonlit prehistoric jungle" className="hero-dinosaur absolute inset-0 h-full w-full" />
+          <img src={heroImage} width={1600} height={1200} fetchPriority="high" alt="Fully framed Rajasaurus above a fire-lit prehistoric jungle restaurant" className="hero-dinosaur absolute inset-0 h-full w-full" />
           <div className="hero-shade absolute inset-0" />
           <div className="hero-mist absolute inset-x-0 bottom-0 h-2/5" />
           <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
