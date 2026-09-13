@@ -59,29 +59,44 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-reservation: var(--reservation);
+  --color-reservation-foreground: var(--reservation-foreground);
+  --color-reservation-muted: var(--reservation-muted);
+  --color-reservation-accent: var(--reservation-accent);
+  --color-reservation-border: var(--reservation-border);
+  --color-reservation-input: var(--reservation-input);
+  --font-display: "Cinzel", Georgia, serif;
+  --font-reservation: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --radius: 0.25rem;
+  --background: oklch(0.105 0.018 145);
+  --foreground: oklch(0.94 0.025 83);
+  --card: oklch(0.15 0.025 145);
+  --card-foreground: oklch(0.94 0.025 83);
+  --popover: oklch(0.135 0.02 145);
+  --popover-foreground: oklch(0.94 0.025 83);
+  --primary: oklch(0.75 0.14 75);
+  --primary-foreground: oklch(0.13 0.02 80);
+  --secondary: oklch(0.18 0.035 148);
+  --secondary-foreground: oklch(0.94 0.025 83);
+  --muted: oklch(0.2 0.02 145);
+  --muted-foreground: oklch(0.72 0.025 83);
+  --accent: oklch(0.64 0.14 55);
+  --accent-foreground: oklch(0.96 0.02 85);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.38 0.055 74 / 38%);
+  --input: oklch(0.22 0.025 145);
+  --ring: oklch(0.75 0.14 75);
+  --reservation: oklch(0.095 0.012 55);
+  --reservation-foreground: oklch(0.96 0.024 86);
+  --reservation-muted: oklch(0.72 0.026 72);
+  --reservation-accent: oklch(0.72 0.105 66);
+  --reservation-border: oklch(0.42 0.06 62 / 50%);
+  --reservation-input: oklch(0.14 0.018 55);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -140,5 +155,79 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-body);
   }
+
+  html { scroll-behavior: smooth; }
+
+  button, a, input, select { letter-spacing: 0; }
+}
+
+.ancient-site { background-image: linear-gradient(to bottom, var(--background), color-mix(in oklab, var(--background) 92%, var(--secondary))); }
+.font-display { font-family: var(--font-display); }
+.font-reservation { font-family: var(--font-reservation); }
+.site-header { box-shadow: 0 8px 36px color-mix(in oklab, var(--background) 86%, transparent); }
+.nav-link { position: relative; padding-block: .5rem; transition: color .2s ease; }
+.nav-link::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--primary); transform: scaleX(0); transition: transform .2s ease; }
+.nav-link:hover { color: var(--foreground); }
+.nav-link:hover::after { transform: scaleX(1); }
+.icon-control { display: grid; height: 2.5rem; width: 2.5rem; place-items: center; border: 1px solid var(--border); color: var(--primary); transition: border-color .2s ease, background .2s ease; }
+.icon-control:hover { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.primary-cta, .secondary-cta { display: inline-flex; min-height: 3rem; align-items: center; gap: .65rem; padding: .8rem 1.35rem; font-family: var(--font-display); font-size: .72rem; font-weight: 800; text-transform: uppercase; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.primary-cta { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 14px 34px color-mix(in oklab, var(--primary) 24%, transparent); }
+.secondary-cta { border: 1px solid color-mix(in oklab, var(--primary) 48%, transparent); background: color-mix(in oklab, var(--background) 74%, transparent); color: var(--foreground); }
+.primary-cta:hover, .secondary-cta:hover { transform: translateY(-2px); }
+.hero-dinosaur { object-fit: cover; object-position: 63% 48%; }
+.hero-shade { background: linear-gradient(90deg, var(--background) 0%, color-mix(in oklab, var(--background) 84%, transparent) 36%, color-mix(in oklab, var(--background) 16%, transparent) 72%), linear-gradient(0deg, var(--background) 0%, transparent 32%, color-mix(in oklab, var(--background) 20%, transparent) 100%); }
+.hero-mist { background: linear-gradient(to top, color-mix(in oklab, var(--background) 92%, transparent), transparent); }
+.hero-title { text-shadow: 0 12px 36px color-mix(in oklab, var(--background) 90%, transparent); }
+.eyebrow, .reservation-kicker { color: var(--primary); font-size: .66rem; font-weight: 800; text-transform: uppercase; }
+.fossil-section { background: radial-gradient(circle at 20% 40%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 38%), var(--secondary); }
+.story-row { background: color-mix(in oklab, var(--card) 68%, transparent); }
+.specimen-panel, .menu-card, .habitat-card { box-shadow: 0 20px 60px color-mix(in oklab, var(--background) 68%, transparent); }
+.specimen-panel { background: color-mix(in oklab, var(--card) 90%, transparent); }
+.habitat-window { background: radial-gradient(circle at 50% 80%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 52%), linear-gradient(155deg, var(--secondary), var(--background)); }
+.menu-card, .habitat-card { transition: border-color .25s ease, transform .25s ease; }
+.menu-card:hover, .habitat-card:hover { border-color: color-mix(in oklab, var(--primary) 60%, transparent); transform: translateY(-3px); }
+.filter-control { min-height: 2.4rem; border: 1px solid var(--border); padding: .6rem 1rem; color: var(--muted-foreground); font-size: .65rem; font-weight: 700; text-transform: uppercase; transition: all .2s ease; }
+.filter-control:hover, .filter-control.is-active { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.reservation-section { background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--reservation-accent) 9%, transparent), transparent 42%), var(--reservation); }
+.reservation-section .eyebrow { color: var(--reservation-accent); }
+.reservation-section h2 { color: var(--reservation-foreground); }
+.reservation-window, .count-tile { background: color-mix(in oklab, var(--reservation-input) 92%, transparent); box-shadow: 0 30px 90px color-mix(in oklab, var(--background) 76%, transparent); }
+.reservation-kicker { color: var(--reservation-accent); }
+.reservation-label { display: block; color: var(--reservation-accent); font-size: .65rem; font-weight: 700; text-transform: uppercase; }
+.reservation-input { min-height: 3rem; width: 100%; border: 1px solid var(--reservation-border); background: var(--reservation-input); padding: .75rem .9rem; color: var(--reservation-foreground); outline: none; }
+.reservation-input:focus { border-color: var(--reservation-accent); }
+.reservation-input::placeholder { color: var(--reservation-muted); opacity: .58; }
+.reservation-icon { display: grid; height: 2rem; width: 2rem; place-items: center; border: 1px solid var(--reservation-border); color: var(--reservation-accent); }
+.habitat-choice { position: relative; display: block; cursor: pointer; }
+.habitat-choice input { position: absolute; right: .75rem; top: .75rem; accent-color: var(--reservation-accent); }
+.habitat-choice span { display: block; min-height: 6.5rem; border: 1px solid var(--reservation-border); background: var(--reservation-input); padding: 1rem 2.2rem 1rem 1rem; color: var(--reservation-foreground); }
+.habitat-choice input:checked + span { border-color: var(--reservation-accent); background: color-mix(in oklab, var(--reservation-accent) 10%, var(--reservation-input)); }
+.habitat-choice strong, .habitat-choice small { display: block; }
+.habitat-choice strong { font-family: var(--font-reservation); font-size: 1.1rem; }
+.habitat-choice small { margin-top: .45rem; color: var(--reservation-muted); font-size: .7rem; }
+.reservation-submit { display: inline-flex; min-height: 3.25rem; align-items: center; gap: .65rem; background: var(--reservation-accent); padding: .85rem 1.5rem; color: var(--reservation); font-family: var(--font-reservation); font-weight: 800; text-transform: uppercase; }
+.footer-title { font-family: var(--font-display); font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+.footer-copy { margin-top: .75rem; color: var(--muted-foreground); font-size: .75rem; line-height: 1.75; }
+.dino-cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; color: var(--primary); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 60%, transparent)); }
+.is-trembling { animation: tremor .5s linear; }
+@keyframes tremor { 0%,100% { transform: translate(0); } 20% { transform: translate(-3px,2px); } 40% { transform: translate(3px,-2px); } 60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); } }
+
+@media (max-width: 1023px) {
+  .hero-dinosaur { object-fit: cover; object-position: 64% 50%; }
+  .hero-shade { background: linear-gradient(0deg, var(--background) 0%, color-mix(in oklab, var(--background) 58%, transparent) 58%, color-mix(in oklab, var(--background) 10%, transparent) 100%); }
+}
+
+@media (max-width: 640px) {
+  .hero-section { min-height: 880px; align-items: end; }
+  .hero-dinosaur { height: 56%; object-fit: contain; object-position: center top; top: 4rem; background: var(--background); }
+  .hero-shade { background: linear-gradient(0deg, var(--background) 0%, var(--background) 43%, color-mix(in oklab, var(--background) 20%, transparent) 72%, transparent 100%); }
+  .hero-section > div.relative { padding-bottom: 5rem; }
+  .reservation-window { padding-inline: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
