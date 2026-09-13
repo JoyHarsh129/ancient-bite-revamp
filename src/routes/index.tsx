@@ -11,8 +11,6 @@ import {
   Music2,
   Plus,
   Sparkles,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -93,7 +91,6 @@ function Paw({ className = "" }: { className?: string }) {
 
 function AncientBite() {
   const [navOpen, setNavOpen] = useState(false);
-  const [audioOn, setAudioOn] = useState(false);
   const [cursorOn, setCursorOn] = useState(true);
   const [category, setCategory] = useState<Category>("all");
   const [selectedDish, setSelectedDish] = useState<(typeof dishes)[number] | null>(null);
@@ -102,7 +99,6 @@ function AncientBite() {
   const [newsletter, setNewsletter] = useState(false);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const cursorRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<AudioContext | null>(null);
 
   const visibleDishes = useMemo(() => category === "all" ? dishes : dishes.filter((dish) => dish.category === category), [category]);
 
@@ -132,26 +128,6 @@ function AncientBite() {
   const tremor = () => {
     document.getElementById("ancient-app")?.classList.add("is-trembling");
     window.setTimeout(() => document.getElementById("ancient-app")?.classList.remove("is-trembling"), 520);
-  };
-
-  const toggleAudio = () => {
-    if (audioOn) {
-      audioRef.current?.close();
-      audioRef.current = null;
-      setAudioOn(false);
-      return;
-    }
-    const AudioContextClass = window.AudioContext;
-    const context = new AudioContextClass();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.value = 42;
-    gain.gain.value = 0.018;
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    audioRef.current = context;
-    setAudioOn(true);
   };
 
   const submitReservation = (event: FormEvent<HTMLFormElement>) => {
