@@ -181,9 +181,12 @@
 .primary-cta { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 14px 34px color-mix(in oklab, var(--primary) 24%, transparent); }
 .secondary-cta { border: 1px solid color-mix(in oklab, var(--primary) 48%, transparent); background: color-mix(in oklab, var(--background) 74%, transparent); color: var(--foreground); }
 .primary-cta:hover, .secondary-cta:hover { transform: translateY(-2px); }
-.hero-dinosaur { object-fit: contain; object-position: right center; background: var(--background); }
+.hero-section { --hero-x: 0px; --hero-y: 0px; --hero-scroll: 0px; isolation: isolate; }
+.hero-scene { inset: -2.5%; animation: sanctuary-breathe 13s ease-in-out infinite alternate; transform: translate3d(var(--hero-x), calc(var(--hero-y) + var(--hero-scroll)), 0); will-change: transform; }
+.hero-dinosaur { object-fit: cover; object-position: center center; background: var(--background); }
+.hero-canopy { z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 92% 90%, color-mix(in oklab, var(--secondary) 42%, transparent), transparent 30%), linear-gradient(110deg, color-mix(in oklab, var(--background) 48%, transparent), transparent 42%); transform-origin: right bottom; animation: canopy-sway 11s ease-in-out infinite alternate; }
 .hero-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--background) 92%, transparent) 0%, color-mix(in oklab, var(--background) 76%, transparent) 34%, color-mix(in oklab, var(--background) 8%, transparent) 74%), linear-gradient(0deg, var(--background) 0%, transparent 28%, color-mix(in oklab, var(--background) 12%, transparent) 100%); }
-.hero-mist { background: linear-gradient(to top, color-mix(in oklab, var(--background) 92%, transparent), transparent); }
+.hero-mist { z-index: 2; background: linear-gradient(to top, color-mix(in oklab, var(--background) 92%, transparent), transparent); animation: mist-drift 16s ease-in-out infinite alternate; }
 .hero-title { text-shadow: 0 12px 36px color-mix(in oklab, var(--background) 90%, transparent); }
 .hero-title-outline { color: transparent; -webkit-text-stroke: 1.5px var(--foreground); text-shadow: none; }
 .hero-awakening { letter-spacing: .12em; }
@@ -193,6 +196,8 @@
 .specimen-panel, .menu-card, .habitat-card { box-shadow: 0 20px 60px color-mix(in oklab, var(--background) 68%, transparent); }
 .specimen-panel { background: color-mix(in oklab, var(--card) 90%, transparent); }
 .habitat-window { background: radial-gradient(circle at 50% 80%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 52%), linear-gradient(155deg, var(--secondary), var(--background)); }
+.sanctuary-image { transform: scale(1.035); animation: sanctuary-drift 18s ease-in-out infinite alternate; will-change: transform; }
+.sanctuary-shade { background: linear-gradient(to top, color-mix(in oklab, var(--background) 88%, transparent), transparent 65%); }
 .menu-card, .habitat-card { transition: border-color .25s ease, transform .25s ease; }
 .menu-card:hover, .habitat-card:hover { border-color: color-mix(in oklab, var(--primary) 60%, transparent); transform: translateY(-3px); }
 .filter-control { min-height: 2.4rem; border: 1px solid var(--border); padding: .6rem 1rem; color: var(--muted-foreground); font-size: .65rem; font-weight: 700; text-transform: uppercase; transition: all .2s ease; }
@@ -218,22 +223,43 @@
 .footer-title { font-family: var(--font-display); font-size: .8rem; font-weight: 700; text-transform: uppercase; }
 .footer-copy { margin-top: .75rem; color: var(--muted-foreground); font-size: .75rem; line-height: 1.75; }
 .dino-cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; color: var(--primary); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 60%, transparent)); }
+.reveal-section { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity .8s ease, transform .8s ease; }
+.reveal-section.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
+.ambience-toggle { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; display: inline-flex; min-height: 2.75rem; align-items: center; gap: .55rem; border: 1px solid var(--border); background: color-mix(in oklab, var(--background) 88%, transparent); padding: .65rem .8rem; color: var(--muted-foreground); font-size: .62rem; font-weight: 700; text-transform: uppercase; backdrop-filter: blur(14px); transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.ambience-toggle:hover, .ambience-toggle.is-on { border-color: var(--primary); color: var(--primary); background: color-mix(in oklab, var(--background) 94%, transparent); }
+.visit-panel { background: color-mix(in oklab, var(--reservation-input) 88%, transparent); box-shadow: 0 30px 90px color-mix(in oklab, var(--background) 76%, transparent); }
+.map-placeholder { display: block; overflow: hidden; background-color: var(--reservation-input); background-image: linear-gradient(31deg, transparent 46%, color-mix(in oklab, var(--reservation-border) 54%, transparent) 47%, color-mix(in oklab, var(--reservation-border) 54%, transparent) 49%, transparent 50%), linear-gradient(145deg, transparent 41%, color-mix(in oklab, var(--reservation-border) 35%, transparent) 42%, color-mix(in oklab, var(--reservation-border) 35%, transparent) 44%, transparent 45%); background-size: 6rem 6rem, 9rem 9rem; }
+.map-route { position: absolute; left: 12%; top: 52%; width: 76%; height: 2px; background: var(--reservation-accent); transform: rotate(-12deg); box-shadow: 0 0 20px color-mix(in oklab, var(--reservation-accent) 55%, transparent); }
+.map-route::before, .map-route::after { content: ""; position: absolute; height: 2px; background: var(--reservation-accent); }
+.map-route::before { left: 18%; top: -2.15rem; width: 36%; transform: rotate(42deg); }
+.map-route::after { right: 10%; top: 1.4rem; width: 28%; transform: rotate(35deg); }
+.map-pin { position: absolute; left: 54%; top: 39%; transform: translate(-50%, -50%); box-shadow: 0 0 30px color-mix(in oklab, var(--reservation-accent) 28%, transparent); }
 .is-trembling { animation: tremor .5s linear; }
+@keyframes sanctuary-breathe { 0% { transform: translate3d(var(--hero-x), calc(var(--hero-y) + var(--hero-scroll)), 0) scale(1); } 100% { transform: translate3d(calc(var(--hero-x) - 4px), calc(var(--hero-y) + var(--hero-scroll) - 3px), 0) scale(1.012); } }
+@keyframes canopy-sway { from { transform: rotate(-.3deg) scale(1.01); } to { transform: rotate(.45deg) scale(1.025); } }
+@keyframes mist-drift { from { transform: translate3d(-1.5%, 0, 0) scaleX(1.03); opacity: .72; } to { transform: translate3d(1.5%, -3px, 0) scaleX(1.06); opacity: .92; } }
+@keyframes sanctuary-drift { from { transform: scale(1.035) translate3d(-.6%, 0, 0); } to { transform: scale(1.075) translate3d(.6%, -.5%, 0); } }
 @keyframes tremor { 0%,100% { transform: translate(0); } 20% { transform: translate(-3px,2px); } 40% { transform: translate(3px,-2px); } 60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); } }
 
 @media (max-width: 1023px) {
-  .hero-dinosaur { object-fit: contain; object-position: center top; }
+  .hero-scene { inset: 0; }
+  .hero-dinosaur { object-fit: cover; object-position: 57% center; }
   .hero-shade { background: linear-gradient(0deg, var(--background) 0%, color-mix(in oklab, var(--background) 58%, transparent) 58%, color-mix(in oklab, var(--background) 10%, transparent) 100%); }
 }
 
 @media (max-width: 640px) {
   .hero-section { min-height: 880px; align-items: end; }
-  .hero-dinosaur { height: 55%; object-fit: contain; object-position: center top; top: 4.5rem; background: var(--background); }
-  .hero-shade { background: linear-gradient(0deg, var(--background) 0%, var(--background) 43%, color-mix(in oklab, var(--background) 20%, transparent) 72%, transparent 100%); }
+  .hero-scene { bottom: auto; height: 47%; top: 4.5rem; }
+  .hero-dinosaur { object-fit: cover; object-position: 62% center; }
+  .hero-shade { background: linear-gradient(0deg, var(--background) 0%, var(--background) 45%, color-mix(in oklab, var(--background) 24%, transparent) 67%, transparent 100%); }
   .hero-section > div.relative { padding-bottom: 5rem; }
   .reservation-window { padding-inline: 1rem; }
+  .ambience-toggle span { display: none; }
+  .ambience-toggle { height: 2.75rem; width: 2.75rem; justify-content: center; padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal-section { opacity: 1; transform: none; }
+  .hero-scene { transform: none; }
 }

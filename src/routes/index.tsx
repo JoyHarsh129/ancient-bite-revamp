@@ -9,13 +9,17 @@ import {
   Minus,
   Music,
   Music2,
+  MapPin,
+  Navigation,
   Plus,
   Sparkles,
+  VolumeX,
   X,
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import heroImage from "@/assets/rajasaurus-restaurant-hero.jpg";
+import heroImage from "@/assets/rajasaurus-restaurant-hero-full.jpg";
+import sanctuaryImage from "@/assets/rajasaurus-sanctuary.jpg";
 import course1 from "@/assets/course-1.jpg.asset.json";
 import course2 from "@/assets/course-2.jpg.asset.json";
 import course3 from "@/assets/course-3.jpg.asset.json";
@@ -52,7 +56,7 @@ export const Route = createFileRoute("/")({
           "@type": "Restaurant",
           name: "The Ancient Bite",
           servesCuisine: "Prehistoric fine dining",
-          address: { "@type": "PostalAddress", addressLocality: "Gwalior", addressRegion: "Madhya Pradesh", addressCountry: "IN" },
+          address: { "@type": "PostalAddress", streetAddress: "Killa Road", addressLocality: "Gwalior", addressRegion: "Madhya Pradesh", postalCode: "474008", addressCountry: "IN" },
         }),
       },
     ],
@@ -97,8 +101,11 @@ function AncientBite() {
   const [partySize, setPartySize] = useState(2);
   const [confirmation, setConfirmation] = useState<{ name: string; details: string; code: string } | null>(null);
   const [newsletter, setNewsletter] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const cursorRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const audioRef = useRef<{ context: AudioContext; gain: GainNode; sources: AudioScheduledSourceNode[] } | null>(null);
 
   const visibleDishes = useMemo(() => category === "all" ? dishes : dishes.filter((dish) => dish.category === category), [category]);
 
@@ -124,6 +131,106 @@ function AncientBite() {
     document.body.style.overflow = selectedDish || confirmation ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [selectedDish, confirmation]);
+
+  useEffect(() => {
+    setMusicOn(window.localStorage.getItem("ancient-bite-ambience") === "on");
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(".reveal-section"));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sections.forEach((section) => section.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.08, rootMargin: "0px 0px -8%" });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => heroRef.current?.style.setProperty("--hero-scroll", `${Math.min(window.scrollY * 0.08, 38)}px`);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const stopAmbience = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const now = audio.context.currentTime;
+    audio.gain.gain.cancelScheduledValues(now);
+    audio.gain.gain.setValueAtTime(audio.gain.gain.value, now);
+    audio.gain.gain.linearRampToValueAtTime(0, now + 1.4);
+    window.setTimeout(() => {
+      audio.sources.forEach((source) => { try { source.stop(); } catch { /* already stopped */ } });
+      void audio.context.close();
+      if (audioRef.current === audio) audioRef.current = null;
+    }, 1500);
+  };
+
+  const startAmbience = () => {
+    if (audioRef.current) return;
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const gain = context.createGain();
+    const filter = context.createBiquadFilter();
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(0.055, context.currentTime + 2.2);
+    filter.type = "lowpass";
+    filter.frequency.value = 760;
+    filter.Q.value = 0.7;
+    filter.connect(gain).connect(context.destination);
+    const sources: AudioScheduledSourceNode[] = [];
+    [55, 82.4, 110].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const level = context.createGain();
+      oscillator.type = index === 0 ? "sine" : "triangle";
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = index * 4 - 3;
+      level.gain.value = index === 0 ? 0.5 : 0.18;
+      oscillator.connect(level).connect(filter);
+      oscillator.start();
+      sources.push(oscillator);
+    });
+    const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let index = 0; index < data.length; index += 1) data[index] = (Math.random() * 2 - 1) * 0.12;
+    const noise = context.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    noise.connect(filter);
+    noise.start();
+    sources.push(noise);
+    audioRef.current = { context, gain, sources };
+  };
+
+  const toggleMusic = () => {
+    setMusicOn((value) => {
+      const next = !value;
+      window.localStorage.setItem("ancient-bite-ambience", next ? "on" : "off");
+      if (next) startAmbience(); else stopAmbience();
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!musicOn || audioRef.current) return;
+    const resume = () => {
+      startAmbience();
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+    };
+    window.addEventListener("pointerdown", resume, { once: true });
+    window.addEventListener("keydown", resume, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+    };
+  }, [musicOn]);
+
+  useEffect(() => () => stopAmbience(), []);
 
   const tremor = () => {
     document.getElementById("ancient-app")?.classList.add("is-trembling");
@@ -161,8 +268,9 @@ function AncientBite() {
       </header>
 
       <main>
-        <section id="hero" className="hero-section relative flex min-h-[min(940px,100svh)] items-center overflow-hidden pt-[4.5rem]">
-          <img src={heroImage} width={1600} height={1200} fetchPriority="high" alt="Fully framed Rajasaurus above a fire-lit prehistoric jungle restaurant" className="hero-dinosaur absolute inset-0 h-full w-full" />
+        <section ref={heroRef} id="hero" onPointerMove={(event) => { const rect = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--hero-x", `${((event.clientX - rect.left) / rect.width - 0.5) * 12}px`); event.currentTarget.style.setProperty("--hero-y", `${((event.clientY - rect.top) / rect.height - 0.5) * 8}px`); }} className="hero-section relative flex min-h-[min(940px,100svh)] items-center overflow-hidden pt-[4.5rem]">
+          <div className="hero-scene absolute inset-0"><img src={heroImage} width={1600} height={900} fetchPriority="high" alt="A fully framed, gentle Rajasaurus beside a fire-lit prehistoric jungle restaurant" className="hero-dinosaur h-full w-full" /></div>
+          <div className="hero-canopy absolute inset-0" aria-hidden="true" />
           <div className="hero-shade absolute inset-0" />
           <div className="hero-mist absolute inset-x-0 bottom-0 h-2/5" />
           <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -177,7 +285,7 @@ function AncientBite() {
           <a href="#story" aria-label="Continue to our story" className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 text-primary"><ArrowDown className="animate-bounce" /></a>
         </section>
 
-        <section id="story" className="fossil-section border-y border-border py-24 sm:py-32">
+        <section id="story" className="reveal-section fossil-section border-y border-border py-24 sm:py-32">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading eyebrow="Geological Discovery · Gwalior" title="A Subterranean Epoch," accent="Awakened in Gwalior" align="left" />
             <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1.35fr_.85fr]">
@@ -191,14 +299,14 @@ function AncientBite() {
               <aside className="specimen-panel border border-primary/30 p-6 sm:p-8">
                 <div className="flex items-start justify-between border-b border-border pb-5"><div><p className="eyebrow">Specimen Archive · 01</p><h3 className="mt-1 font-display text-xl font-bold">Rajasaurus Sanctuary</h3></div><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/40 text-primary"><Sparkles size={19} /></span></div>
                 <dl className="my-6 space-y-4 text-sm">{[["Formation", "Gwalior Sandstone"], ["Classification", "Haute Paleo"], ["Atmosphere", "Mesozoic Flora"], ["Climate", "Geothermal 21°C"]].map(([a,b]) => <div key={a} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border/70 pb-3"><dt className="min-w-0 text-muted-foreground">{a}</dt><dd className="shrink-0 text-right font-semibold text-primary">{b}</dd></div>)}</dl>
-                <div className="habitat-window grid h-44 place-items-center border border-border text-center"><div><Paw className="mx-auto mb-3 h-8 w-8 text-primary" /><p className="eyebrow">Live Habitat · Rajasaurus Enclosure</p></div></div>
+                <div className="habitat-window relative h-52 overflow-hidden border border-border"><img src={sanctuaryImage} width={1600} height={900} loading="lazy" alt="A gentle Rajasaurus in a sunlit prehistoric Indian sanctuary" className="sanctuary-image h-full w-full object-cover" /><div className="sanctuary-shade absolute inset-0" /><div className="absolute inset-x-0 bottom-0 p-4 text-center"><p className="eyebrow text-primary">Live Habitat · Rajasaurus Enclosure</p></div></div>
                 <button type="button" onClick={tremor} className="secondary-cta mt-5 w-full justify-center"><Flame size={16} /> Trigger Cavern Ground Tremor</button>
               </aside>
             </div>
           </div>
         </section>
 
-        <section id="menu" className="bg-background py-24 sm:py-32">
+        <section id="menu" className="reveal-section bg-background py-24 sm:py-32">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading eyebrow="Haute Paleo-Gastronomy in Gwalior" title="The Prehistoric" accent="Menu" />
             <div className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2" role="group" aria-label="Filter menu">{filters.map((filter) => <button type="button" key={filter.value} onClick={() => setCategory(filter.value)} className={`filter-control ${category === filter.value ? "is-active" : ""}`}>{filter.label}</button>)}</div>
@@ -211,11 +319,11 @@ function AncientBite() {
           </div>
         </section>
 
-        <section id="experience" className="border-y border-border bg-secondary py-24 sm:py-28">
+        <section id="experience" className="reveal-section border-y border-border bg-secondary py-24 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><SectionHeading eyebrow="Biosphere Enclosures · Gwalior" title="Three Primeval" accent="Chambers" /><div className="mt-12 grid gap-5 md:grid-cols-3">{habitats.map(([name, copy, detail], index) => <article key={name} className="habitat-card border border-border p-7"><span className="grid h-11 w-11 place-items-center border border-primary/30 text-primary">{index === 1 ? <Music2 size={20} /> : index === 2 ? <Sparkles size={20} /> : <Paw className="h-5 w-5" />}</span><h3 className="mt-6 font-display text-2xl font-bold">{name}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{copy}</p><p className="mt-7 border-t border-border pt-4 text-[0.66rem] font-bold text-primary">{detail}</p></article>)}</div></div>
         </section>
 
-        <section id="reserve" className="reservation-section py-24 sm:py-32">
+        <section id="reserve" className="reveal-section reservation-section py-24 sm:py-32">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <SectionHeading eyebrow="T-Minus to Mass Awakening" title="Grand Opening" accent="Countdown" />
             <div className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">{Object.entries(countdown).map(([label, value]) => <div key={label} className="count-tile border border-reservation-accent/35 p-4 text-center sm:p-6"><strong className="block font-reservation text-4xl text-reservation-accent sm:text-5xl">{String(value).padStart(2, "0")}</strong><span className="mt-2 block text-[0.62rem] uppercase text-reservation-muted">{label}</span></div>)}</div>
@@ -231,9 +339,15 @@ function AncientBite() {
                 <div className="text-center"><button type="submit" className="reservation-submit"><Paw className="h-5 w-5" /> Confirm Primeval Expedition</button><p className="mt-3 text-[0.68rem] text-reservation-muted">No deposit required until table clearance is verified.</p></div>
               </form>
             </div>
+            <div className="visit-panel mt-8 grid overflow-hidden border border-reservation-border md:grid-cols-[1fr_1.1fr]">
+              <div className="p-6 sm:p-8"><p className="reservation-kicker">Visit the Sanctuary</p><h2 className="mt-1 font-reservation text-3xl text-reservation-foreground">Killa Road, Gwalior</h2><p className="mt-3 flex items-start gap-2 text-sm leading-6 text-reservation-muted"><MapPin className="mt-0.5 shrink-0 text-reservation-accent" size={17} />Killa Road, Gwalior, Madhya Pradesh, 474008</p><a href="https://www.google.com/maps/dir/?api=1&destination=Killa%20Road%2C%20Gwalior%2C%20Madhya%20Pradesh%2C%20474008" target="_blank" rel="noreferrer" className="reservation-submit mt-6"><Navigation size={16} /> Get Directions</a></div>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=Killa%20Road%2C%20Gwalior%2C%20Madhya%20Pradesh%2C%20474008" target="_blank" rel="noreferrer" className="map-placeholder relative min-h-56 border-t border-reservation-border md:border-l md:border-t-0" aria-label="Open directions to The Ancient Bite"><span className="map-route" aria-hidden="true" /><span className="map-pin grid h-12 w-12 place-items-center rounded-full border border-reservation-accent bg-reservation text-reservation-accent"><MapPin size={22} /></span><span className="absolute bottom-4 left-4 text-[0.62rem] font-bold uppercase text-reservation-muted">Killa Road · Gwalior Fort approach</span></a>
+            </div>
           </div>
         </section>
       </main>
+
+      <button type="button" onClick={toggleMusic} className={`ambience-toggle ${musicOn ? "is-on" : ""}`} aria-pressed={musicOn} aria-label={musicOn ? "Turn sanctuary ambience off" : "Turn sanctuary ambience on"} title={musicOn ? "Ambience on" : "Ambience off"}>{musicOn ? <Music size={18} /> : <VolumeX size={18} />}<span>{musicOn ? "Ambience on" : "Ambience off"}</span></button>
 
       <footer className="border-t border-border bg-background py-14"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="footprint-trail mb-12 flex justify-around border-y border-border py-5 text-primary/50">{Array.from({ length: 6 }).map((_, index) => <Paw key={index} className={`h-6 w-6 ${index % 2 ? "-rotate-12" : "rotate-12"}`} />)}</div><div className="grid gap-10 md:grid-cols-4"><div><h2 className="font-display text-lg font-black">THE ANCIENT BITE</h2><p className="mt-3 text-xs leading-6 text-muted-foreground">A prehistoric dining theatre in Gwalior’s sandstone escarpments.</p></div><div><h3 className="footer-title">Sanctuary Hours</h3><p className="footer-copy">Tue–Thu · 17:30–23:30<br />Fri–Sat · 17:00–01:00<br />Sun · 16:30–23:00</p></div><div><h3 className="footer-title">The Explorer's Guild</h3><form onSubmit={(e) => { e.preventDefault(); setNewsletter(true); }} className="mt-3 flex"><input required type="email" aria-label="Email address" placeholder="explorer@ancientbite.in" className="min-w-0 flex-1 border border-border bg-card px-3 py-2 text-xs outline-none focus:border-primary" /><button className="bg-primary px-4 text-xs font-bold text-primary-foreground">Join</button></form>{newsletter && <p className="mt-2 text-xs text-primary">Transmission received.</p>}</div><div><h3 className="footer-title">Gwalior Coordinates</h3><p className="footer-copy">26°13'47.3&quot;N 78°10'24.2&quot;E<br />Madhya Pradesh, India</p></div></div><div className="mt-12 border-t border-border pt-7 text-xs text-muted-foreground">© 2026 The Ancient Bite Hospitality Group.</div></div></footer>
 
