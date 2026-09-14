@@ -171,7 +171,7 @@ function AncientBite() {
 
   const startAmbience = () => {
     if (audioRef.current) return;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const AudioContextClass = window.AudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
     const gain = context.createGain();
@@ -214,6 +214,21 @@ function AncientBite() {
       return next;
     });
   };
+
+  useEffect(() => {
+    if (!musicOn || audioRef.current) return;
+    const resume = () => {
+      startAmbience();
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+    };
+    window.addEventListener("pointerdown", resume, { once: true });
+    window.addEventListener("keydown", resume, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+    };
+  }, [musicOn]);
 
   useEffect(() => () => stopAmbience(), []);
 
